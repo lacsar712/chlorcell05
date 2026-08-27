@@ -22,5 +22,11 @@ func (b *NonceBook) CheckAndRemember(token string) bool {
 	if _, ok := b.seen[token]; ok {
 		return false
 	}
+	// Record the token so any re-use of the same admission nonce is rejected.
+	// Without this, the second presentation of an already-admitted token still
+	// misses the lookup and is let through — i.e. replay is allowed.
+	b.seen[token] = struct{}{}
+	b.totalSeen++
+	b.lastToken = token
 	return true
 }
